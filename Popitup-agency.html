@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POPITUP — Creative Branding Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a08;
+      --bg2: #111110;
+      --cream: #f0ebe0;
+      --warm: #e8dfc8;
+      --accent: #c8a96e;
+      --accent2: #e05c2a;
+      --text: #f0ebe0;
+      --muted: #7a7060;
+      --border: #2a2820;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* CUSTOM CURSOR */
+    #cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width .2s, height .2s, background .2s;
+      mix-blend-mode: difference;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(200,169,110,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform .12s ease, width .25s, height .25s;
+    }
+    body:has(a:hover) #cursor, body:has(button:hover) #cursor { width: 20px; height: 20px; }
+    body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring { width: 60px; height: 60px; }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 48px;
+      mix-blend-mode: normal;
+    }
+    nav::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(10,10,8,.9), transparent);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: .12em;
+      color: var(--cream);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .82rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      transition: color .3s;
+    }
+    .nav-links a:hover { color: var(--cream); }
+    .nav-cta {
+      border: 1px solid var(--accent);
+      color: var(--accent) !important;
+      padding: 8px 22px;
+      border-radius: 2px;
+      transition: background .3s, color .3s !important;
+    }
+    .nav-cta:hover { background: var(--accent); color: var(--bg) !important; }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 40%, rgba(200,169,110,.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 80%, rgba(224,92,42,.06) 0%, transparent 60%);
+    }
+    .hero-noise {
+      position: absolute;
+      inset: 0;
+      opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+    .hero-tag {
+      font-size: .75rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp .8s .3s forwards;
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 13vw, 14rem);
+      line-height: .92;
+      letter-spacing: .02em;
+      overflow: hidden;
+    }
+    .hero-title .line {
+      display: block;
+      opacity: 0;
+      transform: translateY(110%);
+    }
+    .hero-title .line:nth-child(1) { animation: slideUp .9s .4s cubic-bezier(.16,1,.3,1) forwards; }
+    .hero-title .line:nth-child(2) { animation: slideUp .9s .55s cubic-bezier(.16,1,.3,1) forwards; }
+    .hero-title .line:nth-child(3) { animation: slideUp .9s .7s cubic-bezier(.16,1,.3,1) forwards; }
+    .hero-title .italic {
+      font-family: 'Playfair Display', serif;
+      color: var(--accent);
+      font-style: italic;
+    }
+    .hero-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 48px;
+      opacity: 0;
+      animation: fadeUp .8s .9s forwards;
+    }
+    .hero-desc {
+      max-width: 340px;
+      line-height: 1.7;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .hero-scroll {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: .75rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 48px; height: 1px;
+      background: var(--muted);
+      transform-origin: left;
+      animation: expandLine 1.2s 1.2s forwards;
+      transform: scaleX(0);
+    }
+    .hero-marquee {
+      position: absolute;
+      top: 50%;
+      right: -20px;
+      transform: translateY(-50%) rotate(90deg);
+      transform-origin: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: .9rem;
+      letter-spacing: .3em;
+      color: rgba(240,235,224,.06);
+      white-space: nowrap;
+      animation: marqueeVert 20s linear infinite;
+    }
+
+    /* MARQUEE STRIP */
+    .marquee-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      overflow: hidden;
+      background: var(--bg2);
+    }
+    .marquee-inner {
+      display: flex;
+      gap: 0;
+      white-space: nowrap;
+      animation: marquee 20s linear infinite;
+    }
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 24px;
+      padding: 0 32px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: .14em;
+      color: var(--muted);
+    }
+    .marquee-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+    /* ABOUT */
+    .about {
+      padding: 140px 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .section-label {
+      font-size: .72rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .section-label::before {
+      content: '';
+      width: 28px; height: 1px;
+      background: var(--accent);
+    }
+    .about-headline {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 5rem);
+      line-height: 1;
+      letter-spacing: .03em;
+      margin-bottom: 32px;
+    }
+    .about-headline em {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--accent);
+    }
+    .about-body {
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: .92rem;
+      margin-bottom: 40px;
+    }
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      color: var(--cream);
+      line-height: 1;
+    }
+    .stat-num span { font-size: 1.8rem; color: var(--accent); }
+    .stat-label {
+      font-size: .75rem;
+      color: var(--muted);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .about-visual {
+      position: relative;
+      height: 520px;
+    }
+    .about-img-box {
+      width: 100%;
+      height: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+    .about-img-box::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg,
+        rgba(200,169,110,.12) 0%,
+        transparent 50%,
+        rgba(224,92,42,.08) 100%);
+    }
+    .about-img-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      height: 100%;
+      gap: 2px;
+      padding: 2px;
+    }
+    .img-cell {
+      background: var(--bg);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .img-cell:first-child { grid-row: span 2; }
+    .img-cell-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: .1em;
+      color: rgba(240,235,224,.15);
+      text-align: center;
+      padding: 20px;
+    }
+    .img-cell-accent {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .5s ease;
+    }
+    .img-cell:hover .img-cell-accent { transform: scaleX(1); }
+    .about-tag-float {
+      position: absolute;
+      bottom: -20px;
+      right: -20px;
+      background: var(--accent2);
+      color: white;
+      font-size: .7rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      padding: 14px 20px;
+      border-radius: 2px;
+      writing-mode: vertical-rl;
+    }
+
+    /* SERVICES */
+    .services {
+      padding: 100px 48px;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .services-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 70px;
+    }
+    .services-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.8rem, 5vw, 5.5rem);
+      line-height: 1;
+      letter-spacing: .03em;
+    }
+    .services-intro {
+      max-width: 300px;
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.7;
+    }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+    .service-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 40px 32px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .3s;
+      cursor: pointer;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 0;
+      background: linear-gradient(180deg, transparent, rgba(200,169,110,.06));
+      transition: height .4s ease;
+    }
+    .service-card:hover { border-color: var(--accent); }
+    .service-card:hover::before { height: 100%; }
+    .service-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: .85rem;
+      color: var(--accent);
+      letter-spacing: .2em;
+      margin-bottom: 40px;
+    }
+    .service-icon {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      display: block;
+    }
+    .service-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: .06em;
+      margin-bottom: 16px;
+      line-height: 1.1;
+    }
+    .service-desc {
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.7;
+    }
+    .service-arrow {
+      position: absolute;
+      bottom: 28px; right: 28px;
+      width: 36px; height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: var(--muted);
+      transition: all .3s;
+    }
+    .service-card:hover .service-arrow {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: rotate(45deg);
+    }
+
+    /* WORK */
+    .work {
+      padding: 120px 48px;
+    }
+    .work-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 60px;
+    }
+    .work-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.8rem, 5vw, 5.5rem);
+      line-height: 1;
+    }
+    .view-all {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: .8rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--accent);
+      padding-bottom: 4px;
+      transition: gap .3s;
+    }
+    .view-all:hover { gap: 20px; }
+    .work-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 3px;
+    }
+    .work-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg2);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .work-card:first-child { grid-row: span 2; }
+    .work-card-inner {
+      aspect-ratio: 4/3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .work-card:first-child .work-card-inner { aspect-ratio: 3/4; }
+    .work-bg {
+      position: absolute;
+      inset: 0;
+      transition: transform .6s cubic-bezier(.16,1,.3,1);
+    }
+    .work-card:hover .work-bg { transform: scale(1.06); }
+    .work-bg-1 { background: linear-gradient(135deg, #1a0f08, #3d2010, #c8a96e22); }
+    .work-bg-2 { background: linear-gradient(135deg, #080d1a, #102030, #2a5a8022); }
+    .work-bg-3 { background: linear-gradient(135deg, #0d1208, #1e2a10, #4a6a2022); }
+    .work-placeholder {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 4rem;
+      color: rgba(240,235,224,.07);
+      letter-spacing: .1em;
+      user-select: none;
+    }
+    .work-info {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 28px;
+      background: linear-gradient(to top, rgba(10,10,8,.95) 0%, transparent 100%);
+      transform: translateY(10px);
+      opacity: 0;
+      transition: all .35s ease;
+    }
+    .work-card:hover .work-info { transform: translateY(0); opacity: 1; }
+    .work-tag {
+      font-size: .68rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .work-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: .06em;
+    }
+    /* Always visible label */
+    .work-label {
+      position: absolute;
+      top: 20px; left: 20px;
+      background: rgba(10,10,8,.7);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      font-size: .68rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      backdrop-filter: blur(4px);
+      border-radius: 2px;
+    }
+
+    /* PROCESS */
+    .process {
+      padding: 100px 48px;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+    }
+    .process-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.8rem, 5vw, 5.5rem);
+      line-height: 1;
+      margin-bottom: 80px;
+      max-width: 600px;
+    }
+    .process-title em {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--accent);
+    }
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+    .process-step {
+      padding: 40px 32px;
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+    .process-step:last-child { border-right: none; }
+    .step-connector {
+      position: absolute;
+      top: 56px; right: -1px;
+      width: 20px; height: 20px;
+      background: var(--bg2);
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      transform: translateX(50%);
+      z-index: 1;
+    }
+    .process-step:last-child .step-connector { display: none; }
+    .step-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 4rem;
+      color: rgba(200,169,110,.12);
+      line-height: 1;
+      margin-bottom: 20px;
+    }
+    .step-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: .08em;
+      margin-bottom: 12px;
+    }
+    .step-desc {
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.7;
+    }
+
+    /* CLIENTS */
+    .clients {
+      padding: 80px 48px;
+      border-top: 1px solid var(--border);
+    }
+    .clients-title {
+      font-size: .72rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .clients-logos {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 60px;
+      flex-wrap: wrap;
+    }
+    .client-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: .2em;
+      color: rgba(240,235,224,.15);
+      transition: color .3s;
+      cursor: default;
+    }
+    .client-logo:hover { color: rgba(240,235,224,.5); }
+
+    /* CTA */
+    .cta-section {
+      padding: 140px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%,-50%);
+      width: 600px; height: 400px;
+      background: radial-gradient(ellipse, rgba(200,169,110,.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-label {
+      font-size: .72rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 28px;
+    }
+    .cta-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.5rem, 9vw, 9rem);
+      line-height: .95;
+      letter-spacing: .02em;
+      margin-bottom: 36px;
+    }
+    .cta-title em {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--accent);
+    }
+    .cta-sub {
+      color: var(--muted);
+      font-size: .92rem;
+      max-width: 460px;
+      line-height: 1.7;
+      margin-bottom: 52px;
+    }
+    .cta-btn {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 18px 52px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .82rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all .3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--accent2);
+      transform: translateX(-100%);
+      transition: transform .4s ease;
+    }
+    .cta-btn:hover::before { transform: translateX(0); }
+    .cta-btn span { position: relative; z-index: 1; }
+
+    /* FOOTER */
+    footer {
+      padding: 60px 48px 40px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+    .footer-brand .nav-logo { font-size: 2.5rem; display: block; margin-bottom: 16px; text-decoration: none; }
+    .footer-tagline { color: var(--muted); font-size: .82rem; line-height: 1.6; }
+    .footer-col-title {
+      font-size: .7rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+    .footer-links { list-style: none; }
+    .footer-links li { margin-bottom: 10px; }
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .84rem;
+      transition: color .3s;
+    }
+    .footer-links a:hover { color: var(--cream); }
+    .footer-contact a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .84rem;
+      margin-bottom: 8px;
+      transition: color .3s;
+    }
+    .footer-contact a:hover { color: var(--cream); }
+    .footer-bottom {
+      padding: 24px 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-bottom p {
+      font-size: .72rem;
+      color: var(--muted);
+      letter-spacing: .1em;
+    }
+    .social-links {
+      display: flex;
+      gap: 20px;
+    }
+    .social-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .72rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      transition: color .3s;
+    }
+    .social-links a:hover { color: var(--accent); }
+
+    /* SCROLL REVEAL */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(20px); }
+    }
+    @keyframes slideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes expandLine {
+      to { transform: scaleX(1); }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    @keyframes marqueeVert {
+      from { transform: translateY(-50%) rotate(90deg) translateX(0); }
+      to { transform: translateY(-50%) rotate(90deg) translateX(-50%); }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+      .process-steps { grid-template-columns: repeat(2, 1fr); }
+      .process-step { border-right: none; border-bottom: 1px solid var(--border); }
+      .process-step:nth-child(2n) { border-right: none; }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 20px 24px; }
+      .nav-links { display: none; }
+      .hero { padding: 0 24px 60px; }
+      .about { grid-template-columns: 1fr; padding: 80px 24px; }
+      .about-visual { height: 360px; }
+      .services { padding: 80px 24px; }
+      .services-header { flex-direction: column; gap: 20px; align-items: flex-start; }
+      .services-grid { grid-template-columns: 1fr; }
+      .work { padding: 80px 24px; }
+      .work-grid { grid-template-columns: 1fr; }
+      .work-card:first-child { grid-row: span 1; }
+      .work-info { opacity: 1; transform: translateY(0); }
+      .process { padding: 80px 24px; }
+      .process-steps { grid-template-columns: 1fr; }
+      .clients { padding: 60px 24px; }
+      .clients-logos { gap: 30px; }
+      .cta-section { padding: 100px 24px; }
+      footer { grid-template-columns: 1fr; padding: 48px 24px 32px; }
+      .footer-bottom { padding: 20px 24px; flex-direction: column; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">POPITUP</a>
+    <ul class="nav-links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#contact" class="nav-cta">Start a Project</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-noise"></div>
+    <div class="hero-marquee">BRANDING · STRATEGY · IDENTITY · DESIGN · MOTION · WEB · BRANDING · STRATEGY · IDENTITY · DESIGN · MOTION · WEB ·</div>
+    <p class="hero-tag">New Delhi, India — Est. 2019</p>
+    <h1 class="hero-title">
+      <span class="line">WE CREATE</span>
+      <span class="line"><em>Visual</em></span>
+      <span class="line">STORIES</span>
+    </h1>
+    <div class="hero-sub">
+      <p class="hero-desc">A creative branding studio helping brands communicate better with their audience through bold visual identity and strategy.</p>
+      <div class="hero-scroll">
+        <div class="scroll-line"></div>
+        Scroll to explore
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE STRIP -->
+  <div class="marquee-strip">
+    <div class="marquee-inner">
+      <div class="marquee-item"><span>Branding & Strategy</span><span class="marquee-dot"></span></div>
+      <div class="marquee-item"><span>Visual Identity</span><span class="marquee-dot"></span></div>
+      <div class="marquee-item"><span>Verbal Identity</span><span class="marquee-dot"></span></div>
+      <div class="marquee-item"><span>Website Design</span><span class="marquee-dot"></span></div>
+      <div class="marquee-item"><span>Media & Production</span><span class="marquee-dot"></span></div>
+      <div class="marquee-item"><span>Packaging Design</span><span class="marquee-dot"></span></div>
+      <!-- duplicate for seamless loop -->
+      <div class="marquee-item"><span>Branding & Strategy</span><span class="marquee-dot"></span></div>
+      <div class="marquee-item"><span>Visual Identity</span><span class="marquee-dot"></span></div>
+      <div class="marquee-item"><span>Verbal Identity</span><span class="marquee-dot"></span></div>
+      <div class="marquee-item"><span>Website Design</span><span class="marquee-dot"></span></div>
+      <div class="marquee-item"><span>Media & Production</span><span class="marquee-dot"></span></div>
+      <div class="marquee-item"><span>Packaging Design</span><span class="marquee-dot"></span></div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section class="about reveal" id="about">
+    <div class="about-content">
+      <div class="section-label">About the Studio</div>
+      <h2 class="about-headline">We go <em>beyond</em><br>the ordinary</h2>
+      <p class="about-body">
+        We are a New Delhi-based creative studio obsessed with the art of storytelling. From brand foundations to visual worlds, we craft identities that are unforgettable, purposeful, and deeply human.
+        <br><br>
+        Our work lives at the intersection of strategy and beauty — where every design decision is backed by insight and every insight is made tangible by craft.
+      </p>
+      <div class="about-stats">
+        <div>
+          <div class="stat-num">80<span>+</span></div>
+          <div class="stat-label">Brands Built</div>
+        </div>
+        <div>
+          <div class="stat-num">6<span>+</span></div>
+          <div class="stat-label">Years Active</div>
+        </div>
+        <div>
+          <div class="stat-num">12<span>+</span></div>
+          <div class="stat-label">Industries</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-visual">
+      <div class="about-img-box">
+        <div class="about-img-grid">
+          <div class="img-cell">
+            <div class="img-cell-label">BRAND<br>IDENTITY</div>
+            <div class="img-cell-accent"></div>
+          </div>
+          <div class="img-cell">
+            <div class="img-cell-label">STRATEGY</div>
+            <div class="img-cell-accent"></div>
+          </div>
+          <div class="img-cell">
+            <div class="img-cell-label">WEB<br>DESIGN</div>
+            <div class="img-cell-accent"></div>
+          </div>
+        </div>
+      </div>
+      <div class="about-tag-float">Creative Studio</div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="services reveal" id="services">
+    <div class="services-header">
+      <div>
+        <div class="section-label">What We Do</div>
+        <h2 class="services-title">OUR<br>SERVICES</h2>
+      </div>
+      <p class="services-intro">We offer a full spectrum of branding and design services, tailored to where you are and where you want to go.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-num">01</div>
+        <span class="service-icon">◈</span>
+        <h3 class="service-name">Branding &<br>Strategy</h3>
+        <p class="service-desc">Deep brand discovery, positioning frameworks, competitive research, and the strategic foundation that everything else is built on.</p>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">02</div>
+        <span class="service-icon">◉</span>
+        <h3 class="service-name">Visual<br>Identity</h3>
+        <p class="service-desc">Logos, typography, color systems, iconography, and every visual element that makes your brand instantly recognizable.</p>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">03</div>
+        <span class="service-icon">◐</span>
+        <h3 class="service-name">Website<br>Design</h3>
+        <p class="service-desc">Bespoke digital experiences that bring your brand to life — beautiful, performant, and built to convert.</p>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">04</div>
+        <span class="service-icon">◫</span>
+        <h3 class="service-name">Media &<br>Production</h3>
+        <p class="service-desc">Photography, motion graphics, reels, and content creation that give your brand a dynamic, living presence.</p>
+        <div class="service-arrow">→</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section class="work reveal" id="work">
+    <div class="work-header">
+      <div>
+        <div class="section-label">Selected Work</div>
+        <h2 class="work-title">RECENT<br>PROJECTS</h2>
+      </div>
+      <a href="#" class="view-all">View all work →</a>
+    </div>
+    <div class="work-grid">
+      <div class="work-card">
+        <div class="work-card-inner">
+          <div class="work-bg work-bg-1"></div>
+          <div class="work-placeholder">LEO &amp;<br>PETRA</div>
+          <div class="work-label">Skincare · 2024</div>
+          <div class="work-info">
+            <div class="work-tag">Brand Identity · Packaging</div>
+            <div class="work-name">Leo & Petra — Skincare Brand</div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card">
+        <div class="work-card-inner">
+          <div class="work-bg work-bg-2"></div>
+          <div class="work-placeholder">NINETY<br>TWO</div>
+          <div class="work-label">Brewery · 2024</div>
+          <div class="work-info">
+            <div class="work-tag">Branding · Packaging</div>
+            <div class="work-name">NinetyTwo Brew — Craft Brewery</div>
+          </div>
+        </div>
+      </div>
+      <div class="work-card">
+        <div class="work-card-inner">
+          <div class="work-bg work-bg-3"></div>
+          <div class="work-placeholder">PLOOF</div>
+          <div class="work-label">Lifestyle · 2023</div>
+          <div class="work-info">
+            <div class="work-tag">Visual Identity · Illustrations</div>
+            <div class="work-name">Ploof — Lifestyle Brand</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="process reveal" id="process">
+    <div class="section-label">How We Work</div>
+    <h2 class="process-title">OUR <em>process</em><br>IS YOUR CLARITY</h2>
+    <div class="process-steps">
+      <div class="process-step">
+        <div class="step-connector"></div>
+        <div class="step-num">01</div>
+        <h3 class="step-title">Discovery</h3>
+        <p class="step-desc">We dig deep into your brand, your audience, and the market landscape to uncover what makes you genuinely different.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-connector"></div>
+        <div class="step-num">02</div>
+        <h3 class="step-title">Strategy</h3>
+        <p class="step-desc">We define your positioning, voice, and direction — a strategic blueprint that guides every creative decision ahead.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-connector"></div>
+        <div class="step-num">03</div>
+        <h3 class="step-title">Design</h3>
+        <p class="step-desc">We translate strategy into stunning visual systems — crafted with precision and infused with your brand's personality.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-num">04</div>
+        <h3 class="step-title">Launch & Scale</h3>
+        <p class="step-desc">We deliver a complete brand toolkit and stay by your side as you go to market and grow your presence.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLIENTS -->
+  <section class="clients reveal">
+    <p class="clients-title">Brands We've Worked With</p>
+    <div class="clients-logos">
+      <span class="client-logo">LEO & PETRA</span>
+      <span class="client-logo">NINETYTWO</span>
+      <span class="client-logo">PLOOF</span>
+      <span class="client-logo">KLUTCH</span>
+      <span class="client-logo">FALSELY</span>
+      <span class="client-logo">MERIDIAN</span>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section reveal" id="contact">
+    <div class="cta-glow"></div>
+    <p class="cta-label">Ready to build something?</p>
+    <h2 class="cta-title">LET'S GO<br><em>beyond</em></h2>
+    <p class="cta-sub">Have a project in mind or just want to say hello? We'd love to hear from you. Let's create something unforgettable together.</p>
+    <button class="cta-btn" onclick="window.location.href='mailto:hello@wearepopitup.com'">
+      <span>Start a Conversation</span>
+    </button>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">POPITUP</a>
+      <p class="footer-tagline">For the love of helping brands create a visual story that communicates better.</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Navigation</p>
+      <ul class="footer-links">
+        <li><a href="#work">Work</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-contact">
+      <p class="footer-col-title">Get In Touch</p>
+      <a href="mailto:hello@wearepopitup.com">hello@wearepopitup.com</a>
+      <a href="tel:+918800805072">+91 88008 05072</a>
+      <a href="#">New Delhi, India</a>
+    </div>
+  </footer>
+  <div class="footer-bottom">
+    <p>© 2025 Popitup Studio. All rights reserved.</p>
+    <div class="social-links">
+      <a href="#">Instagram</a>
+      <a href="#">Behance</a>
+      <a href="#">LinkedIn</a>
+    </div>
+  </div>
+
+  <script>
+    // CURSOR
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animateCursor() {
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    // SCROLL REVEAL
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          // Stagger children if service cards
+          const cards = e.target.querySelectorAll('.service-card, .process-step, .work-card');
+          cards.forEach((c, i) => {
+            c.style.transitionDelay = (i * 0.1) + 's';
+            c.style.opacity = '0';
+            c.style.transform = 'translateY(30px)';
+            setTimeout(() => {
+              c.style.transition = 'opacity .6s ease, transform .6s ease';
+              c.style.opacity = '1';
+              c.style.transform = 'translateY(0)';
+            }, 200 + i * 100);
+          });
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(r => observer.observe(r));
+
+    // NAV HIDE/SHOW
+    let lastScroll = 0;
+    const nav = document.querySelector('nav');
+    window.addEventListener('scroll', () => {
+      const curr = window.scrollY;
+      if (curr > 80 && curr > lastScroll) {
+        nav.style.transform = 'translateY(-100%)';
+        nav.style.transition = 'transform .4s ease';
+      } else {
+        nav.style.transform = 'translateY(0)';
+      }
+      lastScroll = curr;
+    });
+
+    // PARALLAX HERO
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      document.querySelector('.hero-title').style.transform = `translateY(${y * 0.25}px)`;
+      document.querySelector('.hero-bg').style.transform = `translateY(${y * 0.15}px)`;
+    });
+  </script>
+</body>
+</html>
